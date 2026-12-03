@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: safarsync-ai-service
+    runtime: python
+    rootDir: ai-service
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: NVIDIA_MODEL
+        value: nvidia/nemotron-3-nano-30b-a3b
+        sync: false
+      - key: SERPAPI_KEY
+        sync: false
+      - key: AI_SERVICE_TOKEN
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://your-frontend.vercel.app
+      - key: LOG_LEVEL
+        value: INFO
+
+  - type: web
+    name: safarsync-backend
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_DB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: AI_SERVICE_URL
+        value: https://safarsync-ai-service.onrender.com
+      - key: AI_SERVICE_TOKEN
+        sync: false
+      - key: AI_SERVICE_TIMEOUT_MS
+        value: "460000"
+      - key: FRONTEND_URL
+        value: https://your-frontend.vercel.app
